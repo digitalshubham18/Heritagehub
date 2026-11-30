@@ -651,6 +651,8 @@ export const GuideRequest = reg("GuideRequest", new Schema({
 /* ---------------- Donations (separate from the ticket, not part of its GST invoice) ---------------- */
 export const Donation = reg("Donation", new Schema({
   user: oid("User", { required: true, index: true }), destination: oid("Destination", { required: true, index: true }), booking: oid("Booking"),
-  amountMinor: { type: Number, required: true, min: 1000 }, status: { type: String, enum: ["created", "succeeded", "failed"], default: "created", index: true },
-  provider: { type: String, default: "simulated" }, providerOrderId: { type: String, index: true }, providerRef: String, name: String, email: String,
+  amountMinor: { type: Number, required: true, min: 1000 },
+  status: { type: String, enum: ["created", "verifying", "succeeded", "rejected", "failed"], default: "created", index: true },
+  provider: { type: String, default: "upi" }, providerOrderId: { type: String, index: true }, providerRef: String, name: String, email: String,
+  utr: { type: String, index: true }, verifiedBy: oid("User"), verifiedAt: Date, verifyNote: String,
 }, T));

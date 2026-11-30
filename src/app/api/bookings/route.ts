@@ -19,8 +19,7 @@ export const GET = handle(async (req) => {
   if (sp.get("date")) f.date = sp.get("date");
   if (sp.get("destination") && !mine && (me.role === "admin" || (me.assignedDestinations || []).some((x: any) => String(x) === sp.get("destination")))) f.destination = sp.get("destination");
   if (sp.get("q") && !mine) f.$or = [{ reference: { $regex: escapeRe(sp.get("q")!), $options: "i" } }, { "contact.email": { $regex: escapeRe(sp.get("q")!), $options: "i" } }, { "contact.name": { $regex: escapeRe(sp.get("q")!), $options: "i" } }];
-  const items: any[] = await Booking.find(f).sort({ createdAt: -1 }).limit(200).lean();
-  const dests: any[] = await Destination.find({ _id: { $in: items.map((i) => i.destination) } }).select("name slug cancellationPolicy images").lean();
+  const items: any[] = await Booking.find(f).sort(mine ? { date: -1, start: -1 } : { createdAt: -1 }).limit(mine ? 1000 : 200).lean();  const dests: any[] = await Destination.find({ _id: { $in: items.map((i) => i.destination) } }).select("name slug cancellationPolicy images").lean();
   return ok({ items: items.map((b) => ({ ...b, destinationInfo: dests.find((d) => String(d._id) === String(b.destination)) })) });
 });
 
