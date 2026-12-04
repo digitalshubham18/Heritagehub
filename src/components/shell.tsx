@@ -76,7 +76,7 @@ export function DashShell({ items, title, tone, name, children }: { items: Item[
   const [stamp, setStamp] = useState<{ hello: string; date: string } | null>(null);
   useEffect(() => { const d = new Date(), h = d.getHours(); setStamp({ hello: h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening", date: d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) }); }, []);
   const side = tone === "admin" ? "bg-gradient-to-b from-forest-900 via-forest-900 to-[#16382a] text-ivory" : tone === "staff" ? "bg-gradient-to-b from-terracotta-600 to-[#7c3519] text-white" : tone === "guide" ? "bg-gradient-to-b from-maroon to-maroon-700 text-white" : "bg-white/85 text-ink border-r border-forest/10 backdrop-blur";
-  const active = (h: string) => (h === items[0].href ? path === h : path.startsWith(h));
+  const active = (h: string) => (h === items[0].href ? path === h : path === h || path.startsWith(h + "/"));
   const logout = async () => { try { navigator.serviceWorker?.controller?.postMessage("clear"); } catch { /* no service worker */ } await api("/api/auth/logout", { method: "POST", body: {} }); router.push("/login"); router.refresh(); };
   return (
     <div className="min-h-screen md:flex">

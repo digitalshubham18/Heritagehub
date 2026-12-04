@@ -2,8 +2,9 @@ import { z } from "zod";
 import { handle, ok, ApiError } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { Destination, Model3DDoc } from "@/models";
-import { sketchfabIdFrom } from "@/lib/models3d";
+import { MODELS_3D,sketchfabIdFrom } from "@/lib/models3d";
 import { audit } from "@/lib/audit";
+
 
 /** Platform admins only: a wrong licence or a wrong monument is shown to every visitor, so operators cannot change it. */
 const schema = z.object({
@@ -17,8 +18,12 @@ const schema = z.object({
 
 export const GET = handle(async () => {
   await requireUser(["admin"]);
-  const items: any[] = await Model3DDoc.find({}).sort({ updatedAt: -1 }).lean();
-  return ok({ items: items.map((m) => ({ id: m._id, slug: m.slug, modelId: m.modelId, title: m.title, author: m.author, license: m.license, sourceUrl: m.sourceUrl, note: m.note, active: m.active })) });
+  const all: any[] = await Model3DDoc.find({}).sort({ updatedAt: -1 }).lean();
+  const items = all.filter((m) => m.active !== false);
+  return ok({
+    items: items.map((m) => ({ id: m._id, slug: m.slug, modelId: m.modelId, title: m.title, author: m.author, license: m.license, sourceUrl: m.sourceUrl, note: m.note, active: m.active })),
+    hidden: all.filter((m) => m.active === false).map((m) => m.slug), // built-in models an admin removed
+  });
 });
 
 export const POST = handle(async (req) => {
@@ -34,9 +39,17 @@ export const POST = handle(async (req) => {
 
 export const DELETE = handle(async (req) => {
   const me = await requireUser(["admin"]);
-  const slug = req.nextUrl.searchParams.get("slug") || "";
+  const sp = req.nextUrl.searchParams, slug = sp.get("slug") || "";
+  if (sp.get("restore") === "1") { // bring a removed built-in model back
+    await Model3DDoc.deleteOne({ slug, active: false });
+    await audit(me, "model3d.restore", "Destination", slug, `Restored the built-in 3D model for ${slug}`);
+    return ok({ restored: true });
+  }
   const r = await Model3DDoc.deleteOne({ slug });
-  if (!r.deletedCount) throw new ApiError(404, "No managed model for that site");
+  if (MODELS_3D[slug]) {
+    // Built-in models live in code, so removing one stores a "hidden" marker instead.
+    await Model3DDoc.create({ slug, modelId: "hidden", title: "hidden", author: "hidden", license: "CC0", sourceUrl: "hidden", active: false, addedBy: me._id });
+  } else if (!r.deletedCount) throw new ApiError(404, "No managed model for that site");
   await audit(me, "model3d.remove", "Destination", slug, `Removed the 3D model for ${slug}`);
   return ok({ removed: true });
 });

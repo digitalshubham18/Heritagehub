@@ -19,6 +19,7 @@ export default function Models3D() {
     catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
   }
   async function remove(slug: string) { if (!window.confirm("Remove this 3D model from the site page?")) return; try { await api(`/api/admin/models3d?slug=${encodeURIComponent(slug)}`, { method: "DELETE" }); list.reload(); } catch (e: any) { toast.error(e.message); } }
+  async function restore(slug: string) { try { await api(`/api/admin/models3d?slug=${encodeURIComponent(slug)}&restore=1`, { method: "DELETE" }); toast.success("Built-in model restored"); list.reload(); } catch (e: any) { toast.error(e.message); } }
   const id = idOf(f.url), name = (dests.data?.items || []).find((d: any) => d.slug === f.slug)?.name || "this site";
   if (dests.loading || list.loading) return <PageSkeleton />;
   if (dests.error || list.error) return <ErrorState message={String(dests.error || list.error)} onRetry={() => { dests.reload(); list.reload(); }} />;
@@ -41,7 +42,9 @@ export default function Models3D() {
       <Card className="p-5"><h2 className="text-xl">Models in use</h2>
         <ul className="mt-3 divide-y divide-forest/10 text-sm">
           {list.data.items.map((m: any) => <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><span><strong>{m.slug}</strong>: {m.title} by {m.author} ({m.license})</span><Button size="sm" variant="outline" onClick={() => remove(m.slug)}>Remove</Button></li>)}
-          {Object.entries(MODELS_3D).filter(([s]) => !list.data.items.some((m: any) => m.slug === s)).map(([s, m]) => <li key={s} className="py-2 text-ink/70"><strong>{s}</strong>: {m.title} by {m.author} ({m.license}), built in. Saving a model for this site replaces it.</li>)}
+          {Object.entries(MODELS_3D).filter(([s]) => !list.data.items.some((m: any) => m.slug === s)).map(([s, m]) => { const gone = (list.data.hidden || []).includes(s); return (
+            <li key={s} className="flex flex-wrap items-center justify-between gap-2 py-2 text-ink/70"><span><strong>{s}</strong>: {m.title} by {m.author} ({m.license}), built in.{gone ? " Removed from the site." : " Saving a model for this site replaces it."}</span>
+              {gone ? <Button size="sm" variant="outline" onClick={() => restore(s)}>Restore</Button> : <Button size="sm" variant="outline" onClick={() => remove(s)}>Remove</Button>}</li>); })}
           {!list.data.items.length && !Object.keys(MODELS_3D).length && <li className="py-2 text-ink/60">None yet.</li>}
         </ul></Card>
     </div>
