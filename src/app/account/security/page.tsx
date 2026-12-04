@@ -1,4 +1,5 @@
 "use client";
+import { EmailChange } from "@/components/email-change";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -65,6 +66,7 @@ function Security() {
         )}
       </Card>
             <FaceSettings />
+                  <EmailChange />
       <p className="text-sm"><Link href={home} className="text-terracotta underline">Back to my account</Link> · <Link href="/forgot-password" className="text-terracotta underline">Reset password by email</Link></p>
     </main>
   );

@@ -23,3 +23,15 @@ export async function faceMatches(userId: any, d: number[]) {
   const samples: number[][] = JSON.parse(decryptSecret(u.face.templatesEnc));
   return Math.min(...samples.map((s) => dist(s, d))) < FACE_MAX_DISTANCE;
 }
+export const FACE_DUPLICATE_DISTANCE = Number(process.env.FACE_DUPLICATE_DISTANCE || 0.5); // a little looser than sign-in, so near-matches are caught too
+
+/** True when any of these samples looks like a face already enrolled on a DIFFERENT account. */
+export async function faceUsedByAnother(userId: any, samples: number[][]) {
+  const cursor = User.find({ _id: { $ne: userId }, "face.enabled": true }).select("+face.templatesEnc").lean().cursor();
+  for await (const u of cursor as any) {
+    let stored: number[][] = [];
+    try { stored = JSON.parse(decryptSecret(u.face.templatesEnc)); } catch { continue; }
+    for (const a of stored) for (const b of samples) if (dist(a, b) < FACE_DUPLICATE_DISTANCE) return true;
+  }
+  return false;
+}

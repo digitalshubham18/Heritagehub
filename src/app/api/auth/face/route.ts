@@ -3,7 +3,9 @@ import { handle, ok, ApiError } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { checkPassword } from "@/lib/login";
 import { User } from "@/models";
-import { consistent, descriptorSchema, faceAllowed, removeFace, saveFace } from "@/lib/face";
+// import { consistent, descriptorSchema, faceAllowed, removeFace, saveFace } from "@/lib/face";
+import { consistent, descriptorSchema, faceAllowed, faceUsedByAnother, removeFace, saveFace } from "@/lib/face";
+import { audit } from "@/lib/audit";
 
 export const GET = handle(async () => {
   const me = await requireUser();
@@ -18,6 +20,10 @@ export const POST = handle(async (req) => {
   const b = enrol.parse(await req.json());
   await checkPassword(req, me.email, b.password); // must prove it is really them before a face is stored
   if (!consistent(b.descriptors)) throw new ApiError(422, "The scans did not look like the same face. Try again in good, even light.");
+    if (await faceUsedByAnother(me._id, b.descriptors)) {
+    await audit(me, "face.duplicate", "User", me._id, "Tried to enrol a face that is already registered to another account");
+    throw new ApiError(409, "This face is already registered to another account. One person can have only one account with face sign-in.");
+  }
   await saveFace(me._id, b.descriptors);
   return ok({ enabled: true }, 201);
 });

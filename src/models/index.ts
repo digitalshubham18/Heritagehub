@@ -600,6 +600,10 @@ export const PasswordReset = reg("PasswordReset", (() => {
   const sc = new Schema({ user: oid("User", { required: true, index: true }), tokenHash: { type: String, required: true, unique: true }, expiresAt: { type: Date, required: true }, usedAt: Date }, T);
   return sc;
 })());
+export const EmailChange = reg("EmailChange", new Schema({
+  user: oid("User", { required: true, index: true }), newEmail: { type: String, required: true },
+  tokenHash: { type: String, required: true, unique: true }, expiresAt: { type: Date, required: true }, usedAt: Date,
+}, T));
 /** Accountability record for data requests. Holds no personal data: only the type, the outcome and counts. */
 export const PrivacyRequest = reg("PrivacyRequest", new Schema({
   userRef: { type: String, required: true, index: true }, // hashed user id
