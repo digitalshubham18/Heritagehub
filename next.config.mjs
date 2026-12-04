@@ -14,6 +14,10 @@ const csp = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+    webpack: (config, { isServer }) => {
+    if (!isServer) config.resolve.fallback = { ...config.resolve.fallback, fs: false, path: false, crypto: false, os: false, stream: false };
+    return config;
+  },
   poweredByHeader: false, productionBrowserSourceMaps: process.env.SOURCEMAPS === "1",
   async headers() {
     return [{ source: "/site-photos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }, { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] }, { source: "/(.*)", headers: [

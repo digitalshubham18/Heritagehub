@@ -106,9 +106,27 @@ export async function eraseUser(user: any, password: string) {
   }
   r.supportTickets = tickets.length;
 
-  await User.updateOne({ _id: id }, {
-    $set: { name: "Deleted visitor", email: `deleted-${tag}@erased.invalid`, active: false, erasedAt: new Date(), vehicles: [], savedVisitors: [], favorites: [], passwordHash: await bcrypt.hash(crypto.randomBytes(24).toString("hex"), 10), "twoFactor.enabled": false },
-    $unset: { phone: "", "twoFactor.secretEnc": "", "twoFactor.pendingSecretEnc": "", "twoFactor.recoveryHashes": "" }, $inc: { sessionVersion: 1 },
+    await User.updateOne({ _id: id }, {
+    $set: {
+      name: "Deleted visitor",
+      email: `deleted-${tag}@erased.invalid`,
+      active: false,
+      erasedAt: new Date(),
+      vehicles: [],
+      savedVisitors: [],
+      favorites: [],
+      passwordHash: await bcrypt.hash(crypto.randomBytes(24).toString("hex"), 10),
+      "twoFactor.enabled": false,
+      "face.enabled": false,
+    },
+    $unset: {
+      phone: "",
+      "twoFactor.secretEnc": "",
+      "twoFactor.pendingSecretEnc": "",
+      "twoFactor.recoveryHashes": "",
+      "face.templatesEnc": "",
+    },
+    $inc: { sessionVersion: 1 },
   });
   await PrivacyRequest.create({ userRef: userRef(id), type: "erase", status: "completed", counts: r });
   return r;

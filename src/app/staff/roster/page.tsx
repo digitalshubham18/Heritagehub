@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Clock, LogIn, LogOut, Repeat } from "lucide-react";
+import { FaceCapture } from "@/components/face-capture";
 import { api, useApi } from "@/lib/hooks";
 import { Badge, Button, Card, ErrorState, Field, Input, Modal, PageSkeleton, Select } from "@/components/ui";
 import { useTx } from "@/lib/i18n";
@@ -18,11 +19,13 @@ export default function MyRoster() {
   const att = useApi<any>("/api/staff/attendance", { poll: 60000 });
   const sw = useApi<any>("/api/staff/swaps", { poll: 30000 });
   const sites = useApi<any>("/api/entries");
+    const face = useApi<any>("/api/auth/face"); const [faceFor, setFaceFor] = useState<"in" | "out" | null>(null);
+  const start = (a: "in" | "out") => (face.data?.enabled ? setFaceFor(a) : clock(a));
   const [site, setSite] = useState(""), [busy, setBusy] = useState(false), [ask, setAsk] = useState<any>(null), [to, setTo] = useState(""), [note, setNote] = useState("");
-  async function clock(action: "in" | "out") {
-    setBusy(true);
+    async function clock(action: "in" | "out", descriptor?: number[]) {
+    setBusy(true); setFaceFor(null);
     try {
-      const res = await api("/api/staff/attendance", { body: { action, destinationId: action === "in" ? site || sites.data?.items?.[0]?.id : undefined } });
+      const res = await api("/api/staff/attendance", { body: { action, descriptor, destinationId: action === "in" ? site || sites.data?.items?.[0]?.id : undefined } });
       if (action === "in") toast[res.unrostered ? "warning" : "success"](res.unrostered ? "Clocked in. You're not rostered at this time, so a manager will see it flagged." : res.lateMin ? `Clocked in, ${res.lateMin} minutes after the start of your shift.` : "Clocked in. Have a good shift.");
       else toast.success("Clocked out. Thank you.");
       att.reload(); r.reload();
@@ -45,11 +48,12 @@ export default function MyRoster() {
 
       <Card className={`p-5 ${open ? "border-2 border-emerald-300 bg-emerald-50" : ""}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {open ? (<><div><p className="flex items-center gap-2 font-medium text-emerald-900"><Clock className="h-5 w-5" aria-hidden />Clocked in at {open.destination?.name} since {tm(open.inAt)}{open.lateMin > 0 ? ` (${open.lateMin} min late)` : ""}</p>{open.unrostered && <p className="text-sm text-amber-900">{tx("Not on the roster for this time")}</p>}</div><Button variant="outline" loading={busy} onClick={() => clock("out")}><LogOut className="h-4 w-4" aria-hidden />{tx("Clock out")}</Button></>)
+          {open ? (<><div><p className="flex items-center gap-2 font-medium text-emerald-900"><Clock className="h-5 w-5" aria-hidden />Clocked in at {open.destination?.name} since {tm(open.inAt)}{open.lateMin > 0 ? ` (${open.lateMin} min late)` : ""}</p>{open.unrostered && <p className="text-sm text-amber-900">{tx("Not on the roster for this time")}</p>}</div><Button variant="outline" loading={busy} onClick={() => start("out")}><LogOut className="h-4 w-4" aria-hidden />{tx("Clock out")}</Button></>)
             : (<><div><p className="font-medium">{tx("You're not clocked in")}</p>{d.onNow ? <p className="text-sm text-ink/70">On the roster now: {POS[d.onNow.position]} at {d.onNow.destination?.name}, {d.onNow.start} to {d.onNow.end}</p> : <p className="text-sm text-ink/70">{tx("Clock-in opens 30 minutes before your shift.")}</p>}</div>
-              <div className="flex items-center gap-2">{(sites.data?.items || []).length > 1 && <Select aria-label={tx("Site")} className="w-48" value={site || d.onNow?.destination?._id || ""} onChange={(e) => setSite(e.target.value)}>{sites.data.items.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>}<Button variant="accent" loading={busy} onClick={() => clock("in")}><LogIn className="h-4 w-4" aria-hidden />{tx("Clock in")}</Button></div></>)}
+              <div className="flex items-center gap-2">{(sites.data?.items || []).length > 1 && <Select aria-label={tx("Site")} className="w-48" value={site || d.onNow?.destination?._id || ""} onChange={(e) => setSite(e.target.value)}>{sites.data.items.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>}<Button variant="accent" loading={busy} onClick={() => start("in")}><LogIn className="h-4 w-4" aria-hidden />{tx("Clock in")}</Button></div></>)}
         </div>
       </Card>
+            {faceFor && <Card className="p-5"><h2 className="mb-3 text-lg">Face check to clock {faceFor}</h2><FaceCapture mode="verify" onCancel={() => setFaceFor(null)} onDone={(d) => clock(faceFor, d[0])} /></Card>}
 
       {(s?.incoming || []).length > 0 && <section aria-labelledby="inc" className="space-y-2"><h2 id="inc" className="text-xl">{tx("Colleagues asking you to cover")}</h2>
         {s.incoming.map((x: any) => <Card key={x._id} className="flex flex-wrap items-center justify-between gap-3 border-2 border-terracotta/40 p-4"><div><p className="font-medium">{x.fromName} asked you to cover {x.shift ? `${fmtDate(x.shift.date)}, ${x.shift.start} to ${x.shift.end}` : "a shift"}</p><p className="text-sm text-ink/70">{x.destination?.name}{x.note ? ` · “${x.note}”` : ""}</p>{x.status === "pending_manager" && <p className="text-xs text-sky-900">{tx("You agreed. Waiting for your manager to approve it.")}</p>}</div>

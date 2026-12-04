@@ -25,6 +25,7 @@ export const User = reg("User", new Schema({
     enabled: { type: Boolean, default: false }, enabledAt: Date, lastStep: { type: Number, default: 0 }, // lastStep blocks re-use of a code
     secretEnc: { type: String, select: false }, pendingSecretEnc: { type: String, select: false }, recoveryHashes: { type: [String], select: false },
   },
+    face: { enabled: { type: Boolean, default: false }, enabledAt: Date, templatesEnc: { type: String, select: false } }, // encrypted face samples; never returned by any API
   erasedAt: Date, // set when the person asked for their data to be erased (personal fields are anonymised, financial records kept)
 }, T));
 

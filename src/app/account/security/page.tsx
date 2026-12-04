@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { api, useApi } from "@/lib/hooks";
+import { FaceSettings } from "@/components/face-settings";
 import { Button, Card, Field, Input, PasswordInput, PageSkeleton, ErrorState } from "@/components/ui";
 
 function Security() {
@@ -63,6 +64,7 @@ function Security() {
           </div>
         )}
       </Card>
+            <FaceSettings />
       <p className="text-sm"><Link href={home} className="text-terracotta underline">Back to my account</Link> · <Link href="/forgot-password" className="text-terracotta underline">Reset password by email</Link></p>
     </main>
   );
