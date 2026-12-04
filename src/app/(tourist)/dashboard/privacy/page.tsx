@@ -5,7 +5,7 @@ import { Download, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, useApi } from "@/lib/hooks";
 import { Button, Card, ErrorState, Field, Input, PageSkeleton, PasswordInput } from "@/components/ui";
-
+import { ErasureRequestCard } from "@/components/erasure-request";
 export default function Privacy() {
   const router = useRouter();
   const { data, error, loading, reload } = useApi<any>("/api/me/data?preview=1");
@@ -40,6 +40,7 @@ export default function Privacy() {
           </div>
         )}
       </Card>
+            <ErasureRequestCard blocked={blockers.length > 0} />
     </div>
   );
 }

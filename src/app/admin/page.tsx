@@ -1,6 +1,6 @@
 "use client";
 import { PageHero } from "@/components/cinematic";
-
+import { ErasureRequestsAlert } from "@/components/erasure-alert";
 import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ export default function AdminHome() {
   return (
     <div className="space-y-8">
       <PageHero eyebrow="Live overview" title={t("adm.overview")} sub="Refreshes every 15 seconds." />
+      <ErasureRequestsAlert />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat icon={Building2} label={t("adm.dest")} value={o.destinations} />
         <Stat icon={TicketCheck} label={t("adm.visits")} value={o.visitsToday} sub={`${o.visitorsToday} visitors`} />

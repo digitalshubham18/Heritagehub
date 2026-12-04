@@ -610,6 +610,13 @@ export const PrivacyRequest = reg("PrivacyRequest", new Schema({
   type: { type: String, enum: ["export", "erase"], required: true },
   status: { type: String, enum: ["completed", "refused"], required: true }, reason: String, counts: Schema.Types.Mixed,
 }, T));
+/** A visitor's request for an administrator to erase their account. Name and email are kept only while it is pending, so the admin knows who asked. */
+export const ErasureRequest = reg("ErasureRequest", new Schema({
+  user: oid("User", { required: true, index: true }), userRef: { type: String, index: true },
+  name: String, email: String, reason: { type: String, maxlength: 500 },
+  status: { type: String, enum: ["pending", "processing", "completed", "rejected"], default: "pending", index: true },
+  decidedBy: oid("User"), decidedByName: String, decidedAt: Date, adminNote: { type: String, maxlength: 500 },
+}, T));
 /** One run of matching staff-recorded UPI payments against an uploaded bank statement. */
 export const ReconRun = reg("ReconRun", new Schema({
   operator: oid("Operator", { index: true }), destinations: [oid("Destination")], from: { type: String, required: true }, to: { type: String, required: true },

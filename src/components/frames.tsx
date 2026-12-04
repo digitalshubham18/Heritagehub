@@ -24,7 +24,8 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
   const items = [
     { href: "/admin", label: "d.overview", icon: "dash" },
     { href: "/admin/live", label: "d.live", icon: "radio" },
-    ...(admin ? [{ href: "/admin/operators", label: "d.operators", icon: "building" }, { href: "/admin/models3d", label: "d.models3d", icon: "building" }] : []),
+    ...(admin ? [{ href: "/admin/operators", label: "d.operators", icon: "building" }, { href: "/admin/models3d", label: "d.models3d", icon: "building" }] : []), { href: "/admin/erasure-requests", label: "d.erasure", icon: "list" },
+    
     { href: "/admin/destinations", label: "d.destinations", icon: "building" }, { href: "/admin/heritage", label: "d.heritage", icon: "building" }, { href: "/admin/bookings", label: "d.bookings", icon: "list" },
     { href: "/admin/slots", label: "d.slots", icon: "clock" }, { href: "/admin/crowd", label: "d.crowd", icon: "gauge" },
     { href: "/admin/groups", label: "d.groups", icon: "groups" }, { href: "/admin/passes", label: "d.passes", icon: "pass" },

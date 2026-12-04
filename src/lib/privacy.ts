@@ -72,11 +72,9 @@ export async function exportUserData(userId: any) {
   });
 }
 
-export async function eraseUser(user: any, password: string) {
-  if (user.role !== "tourist") throw new ApiError(403, "Staff and manager accounts are closed by an administrator. Ask your manager.");
+export async function eraseUser(user: any, password: string | null) {  if (user.role !== "tourist") throw new ApiError(403, "Staff and manager accounts are closed by an administrator. Ask your manager.");
   const u: any = await User.findById(user._id).select("+passwordHash email");
-  if (!u || !(await bcrypt.compare(password, u.passwordHash))) throw new ApiError(400, "Password is incorrect");
-  const link = await linkedRecords(user._id);
+  if (!u || (password !== null && !(await bcrypt.compare(password, u.passwordHash)))) throw new ApiError(400, "Password is incorrect");  const link = await linkedRecords(user._id);
   if (link.blockers.length) {
     await PrivacyRequest.create({ userRef: userRef(user._id), type: "erase", status: "refused", reason: "open items", counts: { blockers: link.blockers.length } });
     throw new ApiError(409, `We can't erase the account yet because of: ${link.blockers.join("; ")}.`);
@@ -106,7 +104,7 @@ export async function eraseUser(user: any, password: string) {
   }
   r.supportTickets = tickets.length;
 
-    await User.updateOne({ _id: id }, {
+     await User.updateOne({ _id: id }, {
     $set: {
       name: "Deleted visitor",
       email: `deleted-${tag}@erased.invalid`,
@@ -125,6 +123,7 @@ export async function eraseUser(user: any, password: string) {
       "twoFactor.pendingSecretEnc": "",
       "twoFactor.recoveryHashes": "",
       "face.templatesEnc": "",
+      "face.enabledAt": "",
     },
     $inc: { sessionVersion: 1 },
   });
