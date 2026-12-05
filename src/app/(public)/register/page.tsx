@@ -26,6 +26,7 @@ export default function Register() {
         <Field label="Visitor type"><Select value={v.nationality} onChange={(e) => setV({ ...v, nationality: e.target.value })}><option value="indian">Indian citizen</option><option value="foreign">Foreign visitor</option></Select></Field></div>
         <Field label="Password" error={errs.password?.[0]} hint="At least 8 characters"><PasswordInput autoComplete="new-password" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} /></Field>
         <Button type="submit" size="lg" className="w-full" loading={busy}>Create account</Button>
+                <p className="text-center text-xs text-ink/60">By creating an account you agree to our <AuthLink href="/terms">Terms of Use</AuthLink> and <AuthLink href="/privacy">Privacy Policy</AuthLink>.</p>
       </form>
     </AuthShell>
   );

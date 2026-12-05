@@ -61,7 +61,13 @@ export function Footer() {
         <div className="text-sm"><p className="mb-3 font-display text-base text-ivory">Company</p><ul className="space-y-2"><li><Link className="transition-colors hover:text-gold" href="/about">About</Link></li><li><Link className="transition-colors hover:text-gold" href="/contact">Contact</Link></li><li><Link className="transition-colors hover:text-gold" href="/passes">Season passes</Link></li><li><Link className="transition-colors hover:text-gold" href="/groups">Group visits</Link></li></ul></div>
         <p className="text-xs leading-relaxed text-ivory/60">Prototype notice: ticket prices, crowd predictions, ratings and booking data are sample and demonstration data. Payments are simulated. Always confirm current prices, hours and rules with the managing authority before travel.</p>
       </div>
-      <div className="relative mx-auto max-w-6xl px-4 pb-8"><div className="ornament"><span className="h-1.5 w-1.5 rotate-45 bg-current" /></div><p className="mt-4 text-center text-xs text-ivory/50">&copy; {new Date().getFullYear()} HeritageHub. Made with care for India's heritage.</p></div>
+      <div className="relative mx-auto max-w-6xl px-4 pb-8">
+        <div className="ornament"><span className="h-1.5 w-1.5 rotate-45 bg-current" /></div>
+        <nav aria-label="Legal" className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-ivory/70">
+          {[["/privacy", "Privacy Policy"], ["/terms", "Terms of Use"], ["/refund-policy", "Cancellation and refunds"], ["/security", "Security"], ["/cookies", "Cookies"], ["/accessibility", "Accessibility"], ["/faq", "Help and FAQ"]].map(([h, l]) => <Link key={h} href={h} className="transition-colors hover:text-gold">{l}</Link>)}
+        </nav>
+        <p className="mt-4 text-center text-xs text-ivory/50">&copy; {new Date().getFullYear()} HeritageHub. Made with care for India's heritage.</p>
+      </div>
     </footer>
   );
 }
