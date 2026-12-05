@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/hooks";
 import { Button, Field, Input, PasswordInput, Select } from "@/components/ui";
 import { AuthLink, AuthShell } from "@/components/auth-shell";
-
+import { GoogleButton, OrDivider } from "@/components/google-button";
 export default function Register() {
   const router = useRouter();
   const [v, setV] = useState({ name: "", email: "", password: "", phone: "", nationality: "indian" });
@@ -17,6 +17,7 @@ export default function Register() {
   }
   return (
     <AuthShell title="Create your account" subtitle="Book tickets, keep QR tickets in one place, save the sites you love." art="amber-fort" footer={<p>Already registered? <AuthLink href="/login">Sign in</AuthLink></p>}>
+            <GoogleButton label="Sign up with Google" /><OrDivider />
       <form onSubmit={go} className="space-y-4" noValidate>
         {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
         <Field label="Full name" error={errs.name?.[0]}><Input autoComplete="name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></Field>
