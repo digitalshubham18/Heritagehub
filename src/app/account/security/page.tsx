@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { api, useApi } from "@/lib/hooks";
 import { FaceSettings } from "@/components/face-settings";
+import { GoogleConnect } from "@/components/google-connect";
 import { Button, Card, Field, Input, PasswordInput, PageSkeleton, ErrorState } from "@/components/ui";
 
 function Security() {
@@ -67,6 +68,7 @@ function Security() {
       </Card>
             <FaceSettings />
                   <EmailChange />
+                  <GoogleConnect />
       <p className="text-sm"><Link href={home} className="text-terracotta underline">Back to my account</Link> · <Link href="/forgot-password" className="text-terracotta underline">Reset password by email</Link></p>
     </main>
   );

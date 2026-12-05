@@ -99,3 +99,9 @@ export function canAccessDestination(user: any, destinationId: any) {
 export const isManager = (u: any) => u.role === "admin" || u.role === "operator";
 /** null = unrestricted (platform admin); otherwise the destination ids an operator manager may touch. */
 export const scopeIds = (u: any): string[] | null => (u.role === "operator" ? (u.assignedDestinations || []).map(String) : null);
+/** Short-lived signed tokens for a single purpose (used for the Google sign-in hand-over). */
+export const signPurpose = (purpose: string, sub: string, ttl: string, claims: Record<string, unknown> = {}) =>
+  new SignJWT({ ...claims, purpose }).setProtectedHeader({ alg: "HS256" }).setSubject(sub).setIssuedAt().setExpirationTime(ttl).sign(secret());
+export async function readPurpose(token: string, purpose: string): Promise<any | null> {
+  try { const { payload } = await jwtVerify(token, secret()); return payload.purpose === purpose ? payload : null; } catch { return null; }
+}

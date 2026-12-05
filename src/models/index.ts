@@ -19,6 +19,7 @@ export const User = reg("User", new Schema({
   favorites: [oid("Destination")],
   vehicles: [{ label: String, number: String, type: { type: String, enum: ["car", "two_wheeler", "bus"], default: "car" }, _id: false }],
   savedVisitors: [{ name: String, age: Number, _id: false }],
+    googleId: { type: String, unique: true, sparse: true }, // set when the account is connected to Google
   active: { type: Boolean, default: true },
   sessionVersion: { type: Number, default: 0 }, // bumped on password change/reset so older sessions stop working
   twoFactor: {
